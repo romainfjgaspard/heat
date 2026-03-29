@@ -1,0 +1,992 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="lang-en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🏎️ HEAT – G.O.A.T. Championship</title>
+  <link href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&family=Oswald:wght@300;400;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg:#09090f; --card:#0e0e1c; --bdr:rgba(255,255,255,0.07);
+      --gold:#f0be30; --ora:#e8720a; --red:#e02828; --blue:#2c5ce8;
+      --grn:#22b040; --blk:#5a5a72; --ylw:#e8c000; --txt:#e5e5f0; --mut:rgba(255,255,255,0.35);
+    }
+    html { scroll-behavior:smooth; }
+    body { background:var(--bg); color:var(--txt); font-family:'Oswald',sans-serif; min-height:100vh; overflow-x:hidden; }
+    body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+      background:repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0,rgba(255,255,255,.012) 1px,transparent 1px,transparent 80px); }
+
+    /* LANG TOGGLE */
+    html.lang-en .fr { display:none !important; }
+    html.lang-fr .en { display:none !important; }
+    .lang-btn { display:flex; align-items:center; gap:4px; background:rgba(255,255,255,.06); border:1.5px solid rgba(255,255,255,.14); border-radius:20px; padding:5px 12px; cursor:pointer; font-family:'Bebas Neue',sans-serif; font-size:.82rem; letter-spacing:3px; color:rgba(255,255,255,.5); transition:all .2s; }
+    .lang-btn:hover { border-color:var(--gold); color:var(--gold); }
+    .lang-seg { padding:2px 6px; border-radius:12px; transition:all .2s; }
+    html.lang-fr .lang-seg.fr-s { background:var(--gold); color:#000; }
+    html.lang-en .lang-seg.en-s { background:var(--gold); color:#000; }
+
+    .chk { height:10px; background:repeating-conic-gradient(#fff 0% 25%,#111 0% 50%); background-size:20px 20px; }
+
+    /* HEADER */
+    .site-header { background:linear-gradient(160deg,#0a0002 0%,#1a0000 35%,#080012 100%); border-bottom:3px solid var(--gold); position:sticky; top:0; z-index:500; box-shadow:0 4px 40px rgba(0,0,0,.6); }
+    .h-inner { max-width:1400px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; padding:10px 36px 0; gap:16px; }
+    .logo-wrap { display:flex; align-items:center; gap:14px; }
+    .heat-logo { font-family:'Racing Sans One',sans-serif; font-size:3.2rem; line-height:1; background:linear-gradient(175deg,#fff 0%,#ffe060 22%,#e63030 55%,#700000 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; animation:fire 3s ease-in-out infinite; }
+    @keyframes fire { 0%,100%{filter:drop-shadow(0 0 18px rgba(220,40,40,.5))} 50%{filter:drop-shadow(0 0 36px rgba(255,190,0,.65))} }
+    .logo-meta { display:flex; flex-direction:column; gap:3px; }
+    .goat-pill { display:inline-block; font-family:'Bebas Neue',sans-serif; font-size:.72rem; letter-spacing:5px; color:var(--gold); border:1.5px solid var(--gold); padding:2px 12px; border-radius:2px; }
+    .logo-sub { font-size:.66rem; letter-spacing:3px; color:var(--mut); }
+    .h-right { display:flex; align-items:center; gap:14px; }
+    .year-chips { display:flex; align-items:center; gap:8px; }
+    .y-chip { font-family:'Bebas Neue',sans-serif; font-size:.85rem; letter-spacing:3px; padding:5px 14px; border-radius:3px; }
+    .y-chip.on { background:var(--gold); color:#000; }
+    .y-chip.off { border:1.5px solid rgba(255,255,255,.14); color:rgba(255,255,255,.25); }
+    .y-sep { color:rgba(255,255,255,.15); }
+
+    /* TABS */
+    .tab-nav { max-width:1400px; margin:0 auto; display:flex; padding:0 36px; }
+    .tab-btn { font-family:'Bebas Neue',sans-serif; font-size:.95rem; letter-spacing:3px; padding:12px 24px; background:none; border:none; border-bottom:3px solid transparent; color:var(--mut); cursor:pointer; transition:color .2s,border-color .2s; }
+    .tab-btn:hover { color:rgba(255,255,255,.7); }
+    .tab-btn.on { color:var(--gold); border-bottom-color:var(--gold); }
+
+    /* MAIN */
+    .main { max-width:1400px; margin:0 auto; padding:32px 36px 80px; }
+    .panel { display:none; }
+    .panel.on { display:block; }
+    .sh { font-family:'Racing Sans One',sans-serif; font-size:clamp(1.7rem,2.8vw,2.4rem); color:var(--gold); margin-bottom:3px; }
+    .ss { font-size:.72rem; letter-spacing:5px; color:var(--mut); text-transform:uppercase; margin-bottom:22px; }
+    .card { background:var(--card); border:1px solid var(--bdr); border-radius:10px; padding:24px; position:relative; overflow:hidden; }
+    .g2 { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+
+    /* LIVE HERO */
+    .live-hero { background:linear-gradient(135deg,#1c0000 0%,#0a0306 45%,#000a1c 100%); border:1px solid rgba(240,190,48,.25); border-radius:14px; padding:30px 36px; margin-bottom:26px; display:flex; align-items:center; justify-content:space-between; gap:30px; position:relative; overflow:hidden; }
+    .live-hero::after { content:'🏁'; position:absolute; right:10px; top:50%; transform:translateY(-50%); font-size:10rem; opacity:.03; pointer-events:none; }
+    .hero-ey { font-size:.72rem; letter-spacing:5px; color:var(--ora); margin-bottom:5px; }
+    .hero-title { font-family:'Racing Sans One',sans-serif; font-size:clamp(2rem,4.5vw,3.4rem); line-height:1; margin-bottom:12px; }
+    .hero-prog { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .p-step { display:flex; align-items:center; gap:6px; font-family:'Bebas Neue',sans-serif; font-size:.82rem; letter-spacing:1px; }
+    .pdot { width:11px; height:11px; border-radius:50%; }
+    .pdot.done { background:var(--gold); }
+    .pdot.next { background:var(--blue); animation:blink 1.5s ease-in-out infinite; }
+    .pdot.todo { background:rgba(255,255,255,.15); }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+    .ps { color:rgba(255,255,255,.15); }
+    .hero-right { display:flex; gap:20px; align-items:center; flex-shrink:0; }
+    .hs-card { text-align:center; padding:16px 22px; border-radius:10px; border:2px solid; min-width:115px; }
+    .hs-p { font-family:'Bebas Neue',sans-serif; font-size:3rem; line-height:1; }
+    .hs-n { font-family:'Bebas Neue',sans-serif; font-size:1.1rem; letter-spacing:3px; }
+    .hs-pt { font-size:.7rem; letter-spacing:2px; opacity:.55; margin-top:4px; }
+    .h-vs { font-family:'Bebas Neue',sans-serif; font-size:2.2rem; color:rgba(255,255,255,.1); }
+
+    /* STANDINGS */
+    .stbl { width:100%; border-collapse:collapse; }
+    .stbl thead th { font-family:'Bebas Neue',sans-serif; font-size:.78rem; letter-spacing:3px; color:var(--gold); padding:0 14px 10px; text-align:left; border-bottom:2px solid rgba(240,190,48,.3); }
+    .stbl tbody td { padding:13px 14px; border-bottom:1px solid rgba(255,255,255,.04); }
+    .stbl tbody tr:hover td { background:rgba(255,255,255,.02); }
+    .stbl tr.rb td { background:rgba(44,92,232,.1); }
+    .stbl tr.rb td:first-child { border-left:3px solid var(--blue); }
+    .stbl tr.rr td { background:rgba(224,40,40,.08); }
+    .stbl tr.rr td:first-child { border-left:3px solid var(--red); }
+    .rk { font-family:'Bebas Neue',sans-serif; font-size:1.8rem; color:var(--mut); text-align:center; }
+    .rk.g { color:var(--gold); }
+    .dc-row { display:flex; align-items:center; gap:10px; }
+    .dc-dot { width:16px; height:16px; border-radius:50%; flex-shrink:0; }
+    .dn { font-family:'Bebas Neue',sans-serif; font-size:1.15rem; letter-spacing:2px; }
+    .dc-car-s { font-size:.64rem; color:var(--mut); letter-spacing:1px; margin-top:1px; }
+    .you { font-size:.58rem; padding:2px 6px; border-radius:2px; font-weight:700; letter-spacing:1px; }
+    .pts-c { font-family:'Racing Sans One',sans-serif; font-size:1.5rem; color:var(--gold); text-align:right; }
+    .r-c { text-align:center; color:var(--mut); font-size:.85rem; }
+
+    /* RACE RESULT */
+    .rres { display:flex; flex-direction:column; gap:6px; }
+    .rrow { display:flex; align-items:center; gap:12px; padding:9px 14px; border-radius:6px; background:rgba(255,255,255,.02); border:1px solid rgba(255,255,255,.05); }
+    .rrow.p1 { background:rgba(240,190,48,.09); border-color:rgba(240,190,48,.28); }
+    .med { font-size:1.3rem; width:30px; text-align:center; }
+    .rpos { font-family:'Bebas Neue',sans-serif; font-size:1.5rem; width:30px; text-align:center; color:var(--mut); }
+    .rdot { width:22px; height:22px; border-radius:50%; flex-shrink:0; }
+    .ri { flex:1; }
+    .rn { font-family:'Bebas Neue',sans-serif; font-size:1.05rem; letter-spacing:2px; }
+    .rc { font-size:.64rem; color:var(--mut); }
+    .rpt { font-family:'Racing Sans One',sans-serif; font-size:1.25rem; color:var(--gold); }
+
+    .r-round { display:inline-block; font-family:'Bebas Neue',sans-serif; font-size:.72rem; letter-spacing:4px; color:var(--gold); border:1px solid rgba(240,190,48,.4); padding:3px 12px; border-radius:20px; margin-bottom:8px; }
+    .r-name { font-family:'Racing Sans One',sans-serif; font-size:clamp(1.6rem,3vw,2.5rem); margin-bottom:3px; }
+    .r-circ { font-size:.72rem; letter-spacing:3px; color:var(--mut); margin-bottom:14px; }
+    .r-story { background:rgba(224,40,40,.07); border-left:3px solid var(--red); padding:12px 16px; border-radius:0 6px 6px 0; font-size:.86rem; line-height:1.75; color:rgba(255,255,255,.7); margin-bottom:16px; }
+
+    /* UPGRADE CARDS */
+    .upg-t { font-family:'Bebas Neue',sans-serif; font-size:.72rem; letter-spacing:4px; color:var(--mut); }
+    .upg-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
+    .upg-block { margin-top:18px; padding-top:16px; border-top:1px solid var(--bdr); }
+    .upg-pair { display:flex; gap:24px; flex-wrap:wrap; }
+    .upg-who { display:flex; flex-direction:column; gap:6px; }
+    .upg-wn { display:flex; align-items:center; gap:8px; font-family:'Bebas Neue',sans-serif; font-size:1.1rem; letter-spacing:3px; }
+    .upg-wd { width:14px; height:14px; border-radius:50%; }
+    .hcard { width:76px; border-radius:7px; border:2px solid; display:flex; flex-direction:column; align-items:center; padding:7px 5px 6px; text-align:center; transition:transform .2s; cursor:default; position:relative; overflow:hidden; }
+    .hcard:hover { transform:translateY(-6px) rotate(-3deg); }
+    .hcard::before { content:''; position:absolute; inset:0; opacity:.12; }
+    .hcard.body  { background:#0d1535; border-color:#4a6be0; }
+    .hcard.body::before  { background:linear-gradient(160deg,#4a6be0,transparent); }
+    .hcard.turbo { background:#2a0800; border-color:#e85000; }
+    .hcard.turbo::before { background:linear-gradient(160deg,#e85000,transparent); }
+    .hcard.wings { background:#001e2e; border-color:#00b0d8; }
+    .hcard.wings::before { background:linear-gradient(160deg,#00b0d8,transparent); }
+    .hcard.tires { background:#1c1800; border-color:#b0a000; }
+    .hcard.tires::before { background:linear-gradient(160deg,#b0a000,transparent); }
+    .hc-tp { font-family:'Bebas Neue',sans-serif; font-size:.58rem; letter-spacing:2px; opacity:.5; }
+    .hc-ico { font-size:1.7rem; margin:4px 0; line-height:1; z-index:1; position:relative; }
+    .hc-nm { font-family:'Bebas Neue',sans-serif; font-size:.76rem; letter-spacing:1.5px; line-height:1.1; margin-bottom:4px; }
+    .hc-fx { font-size:.5rem; color:rgba(255,255,255,.52); line-height:1.4; }
+
+    /* NEXT RACE */
+    .nxt-b { margin-top:8px; background:linear-gradient(135deg,#020a1e,#000510); border:2px solid var(--blue); border-radius:12px; padding:22px 28px; display:flex; align-items:center; justify-content:space-between; gap:20px; animation:pb 3s ease-in-out infinite; }
+    @keyframes pb { 0%,100%{box-shadow:0 0 0 0 rgba(44,92,232,0)} 50%{box-shadow:0 0 28px 0 rgba(44,92,232,.35)} }
+    .nxt-lbl  { font-family:'Bebas Neue',sans-serif; font-size:.72rem; letter-spacing:5px; color:var(--blue); margin-bottom:4px; }
+    .nxt-name { font-family:'Racing Sans One',sans-serif; font-size:clamp(1.8rem,4vw,2.8rem); line-height:1; }
+    .nxt-circ { font-size:.72rem; letter-spacing:3px; color:var(--mut); margin-top:4px; }
+    .nxt-cta  { font-family:'Bebas Neue',sans-serif; font-size:1.2rem; letter-spacing:4px; color:var(--gold); }
+    .nxt-info { font-size:.8rem; color:rgba(255,255,255,.55); margin-top:8px; line-height:1.6; }
+
+    /* CALENDAR */
+    .champ-blk { margin-bottom:44px; }
+    .champ-head { display:flex; align-items:center; gap:16px; padding-bottom:14px; border-bottom:1px solid var(--bdr); margin-bottom:18px; }
+    .champ-yr { font-family:'Racing Sans One',sans-serif; font-size:3rem; line-height:1; }
+    .champ-yr.on  { color:var(--gold); }
+    .champ-yr.off { color:rgba(255,255,255,.2); }
+    .champ-tag { font-family:'Bebas Neue',sans-serif; font-size:.75rem; letter-spacing:3px; padding:5px 14px; border-radius:20px; }
+    .champ-tag.on  { background:rgba(240,190,48,.15); color:var(--gold); border:1px solid rgba(240,190,48,.3); }
+    .champ-tag.off { background:rgba(255,255,255,.04); color:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.07); }
+    .champ-pts { margin-left:auto; font-size:.72rem; letter-spacing:2px; color:var(--mut); line-height:1.6; }
+    .cal-row { display:flex; gap:16px; flex-wrap:wrap; }
+    .cal-card { flex:1; min-width:170px; max-width:250px; border-radius:10px; padding:20px; border:2px solid; position:relative; overflow:hidden; }
+    .cal-card.done { background:rgba(240,190,48,.05); border-color:rgba(240,190,48,.4); }
+    .cal-card.next { background:rgba(44,92,232,.09); border-color:var(--blue); animation:pn 2s ease-in-out infinite; }
+    @keyframes pn { 0%,100%{box-shadow:0 0 0 0 rgba(44,92,232,0)} 50%{box-shadow:0 0 20px 0 rgba(44,92,232,.4)} }
+    .cal-card.todo { background:rgba(255,255,255,.02); border-color:rgba(255,255,255,.08); }
+    .cal-card.locked { background:rgba(255,255,255,.01); border-color:rgba(255,255,255,.04); opacity:.5; }
+    .cc-rn { font-family:'Bebas Neue',sans-serif; font-size:.7rem; letter-spacing:3px; color:var(--mut); margin-bottom:6px; }
+    .cc-flag { font-size:2rem; margin-bottom:6px; }
+    .cc-name { font-family:'Bebas Neue',sans-serif; font-size:1.4rem; letter-spacing:2px; margin-bottom:3px; }
+    .cc-circ { font-size:.7rem; color:var(--mut); margin-bottom:12px; }
+    .cc-badge { display:inline-block; font-family:'Bebas Neue',sans-serif; font-size:.7rem; letter-spacing:2px; padding:4px 12px; border-radius:20px; }
+    .cc-badge.done { background:var(--gold); color:#000; }
+    .cc-badge.next { background:var(--blue); color:#fff; }
+    .cc-badge.todo { background:rgba(255,255,255,.07); color:rgba(255,255,255,.38); }
+    .cc-badge.locked { background:rgba(255,255,255,.04); color:rgba(255,255,255,.18); }
+    .cc-winner { margin-top:10px; font-size:.75rem; color:rgba(255,255,255,.5); display:flex; align-items:center; gap:6px; }
+    .cc-wd { width:10px; height:10px; border-radius:50%; }
+    .pts-sys { display:flex; gap:14px; flex-wrap:wrap; margin-top:14px; }
+    .pt-box { text-align:center; padding:10px 18px; border-radius:8px; }
+    .pt-box.p1 { background:rgba(240,190,48,.1); border:1px solid rgba(240,190,48,.3); }
+    .pt-box.px { background:rgba(255,255,255,.03); border:1px solid var(--bdr); }
+    .pt-val { font-family:'Racing Sans One',sans-serif; font-size:2rem; }
+    .pt-lbl { font-family:'Bebas Neue',sans-serif; font-size:.7rem; letter-spacing:2px; color:var(--mut); }
+
+    /* NEWS / RACE HISTORY */
+    .news-wrap { max-width:900px; }
+    .rh-header { display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+    .rh-title { font-family:'Racing Sans One',sans-serif; font-size:1.8rem; color:var(--gold); }
+    .rh-count { font-family:'Bebas Neue',sans-serif; font-size:.75rem; letter-spacing:4px; padding:4px 14px; background:rgba(240,190,48,.1); border:1px solid rgba(240,190,48,.25); border-radius:20px; color:var(--gold); }
+    .rh-item { margin-bottom:10px; border-radius:12px; overflow:hidden; border:1px solid var(--bdr); }
+    .rh-toggle { width:100%; background:rgba(255,255,255,.02); border:none; cursor:pointer; display:flex; align-items:center; gap:14px; padding:16px 20px; color:var(--txt); text-align:left; transition:background .2s; }
+    .rh-toggle:hover { background:rgba(255,255,255,.05); }
+    .rh-toggle.open { background:rgba(240,190,48,.06); border-bottom:1px solid rgba(240,190,48,.1); }
+    .rh-rn { font-family:'Bebas Neue',sans-serif; font-size:.7rem; letter-spacing:3px; color:var(--mut); white-space:nowrap; }
+    .rh-flag { font-size:1.6rem; }
+    .rh-info { flex:1; }
+    .rh-nm { font-family:'Bebas Neue',sans-serif; font-size:1.25rem; letter-spacing:3px; }
+    .rh-win { font-size:.72rem; color:var(--mut); margin-top:2px; }
+    .rh-win span { color:var(--gold); }
+    .rh-badge { font-family:'Bebas Neue',sans-serif; font-size:.68rem; letter-spacing:2px; padding:3px 10px; border-radius:20px; background:var(--gold); color:#000; }
+    .rh-arrow { font-size:1rem; color:var(--mut); transition:transform .3s; flex-shrink:0; }
+    .rh-toggle.open .rh-arrow { transform:rotate(180deg); }
+    .rh-content { display:none; padding:24px 28px; background:rgba(0,0,0,.2); }
+    .rh-content.open { display:block; animation:fadeIn .25s ease; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:none} }
+    .art-hdr-sm { background:linear-gradient(135deg,#200000,#060510); border-radius:10px; padding:20px 24px; margin-bottom:16px; }
+    .art-tag { font-family:'Bebas Neue',sans-serif; font-size:.75rem; letter-spacing:5px; color:var(--red); margin-bottom:7px; }
+    .art-title-sm { font-family:'Racing Sans One',sans-serif; font-size:1.8rem; line-height:1.05; margin-bottom:6px; }
+    .art-meta { font-size:.72rem; letter-spacing:2px; color:var(--mut); }
+    .art-lead { font-size:1.05rem; line-height:1.85; color:rgba(255,255,255,.85); margin-bottom:22px; padding-bottom:22px; border-bottom:1px solid var(--bdr); }
+    .art-p { font-size:.9rem; line-height:1.85; color:rgba(255,255,255,.65); margin-bottom:14px; }
+    .art-p strong { color:rgba(255,255,255,.9); }
+    .art-h2 { font-family:'Bebas Neue',sans-serif; font-size:1.35rem; letter-spacing:3px; color:var(--gold); margin:20px 0 12px; }
+    .fact-box { background:rgba(240,190,48,.05); border:1px solid rgba(240,190,48,.2); border-radius:8px; padding:18px 20px; margin:16px 0; }
+    .fact-t { font-family:'Bebas Neue',sans-serif; font-size:.78rem; letter-spacing:4px; color:var(--gold); margin-bottom:12px; }
+    .fact-grid { display:flex; gap:18px; flex-wrap:wrap; }
+    .fact-item { display:flex; align-items:center; gap:10px; }
+    .fact-dot { width:12px; height:12px; border-radius:50%; flex-shrink:0; }
+    .fact-txt { font-size:.84rem; color:rgba(255,255,255,.7); }
+
+    /* CIRCUIT IMAGE */
+    .circuit-img-wrap { border-radius:10px; overflow:hidden; margin-bottom:16px; position:relative; min-height:100px; background:rgba(255,255,255,.02); border:1px dashed rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center; }
+    .circuit-img-wrap img { width:100%; border-radius:10px; display:block; }
+    .circuit-placeholder { text-align:center; padding:20px; }
+    .ci-icon { font-size:2rem; margin-bottom:6px; opacity:.3; }
+    .ci-txt { font-size:.72rem; letter-spacing:1px; color:var(--mut); line-height:1.6; }
+
+    /* GARAGE */
+    .garage-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:20px; }
+    .dc { border-radius:12px; border:2px solid; overflow:hidden; transition:transform .2s,box-shadow .2s; }
+    .dc:hover { transform:translateY(-5px); }
+    .dc-top { padding:20px 20px 16px; display:flex; align-items:center; gap:14px; position:relative; overflow:hidden; }
+    .dc-top::after { content:attr(data-c); position:absolute; right:8px; top:50%; transform:translateY(-50%); font-size:5rem; opacity:.06; pointer-events:none; }
+    .dc-av { width:58px; height:58px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2rem; border:2.5px solid rgba(255,255,255,.2); flex-shrink:0; background:rgba(0,0,0,.4); }
+    .dc-id { flex:1; z-index:1; }
+    .dc-drv { font-family:'Bebas Neue',sans-serif; font-size:1.5rem; letter-spacing:3px; line-height:1; }
+    .dc-cn  { font-size:.7rem; letter-spacing:2px; opacity:.5; margin-top:3px; }
+    .dc-num { font-family:'Racing Sans One',sans-serif; font-size:2.8rem; line-height:1; opacity:.22; flex-shrink:0; }
+    .dc-bd  { padding:0 20px 20px; }
+    .dc-bio { font-size:.82rem; line-height:1.7; color:rgba(255,255,255,.6); margin-bottom:14px; }
+    .dc-stat { display:flex; align-items:center; gap:8px; margin-bottom:7px; }
+    .dc-si  { font-size:.95rem; }
+    .dc-sl  { font-size:.7rem; color:var(--mut); letter-spacing:1px; flex:1; }
+    .dc-sv  { font-family:'Bebas Neue',sans-serif; font-size:1rem; letter-spacing:1px; }
+    .dc-div { border:none; border-top:1px solid rgba(255,255,255,.06); margin:12px 0; }
+    .dc-lt  { font-family:'Bebas Neue',sans-serif; font-size:.68rem; letter-spacing:3px; color:var(--mut); margin-bottom:8px; }
+    .dc-lks { display:flex; flex-wrap:wrap; gap:5px; }
+    .dc-lk  { font-size:.68rem; padding:3px 8px; border-radius:20px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); color:rgba(255,255,255,.55); }
+    .dc-ct  { font-family:'Bebas Neue',sans-serif; font-size:.68rem; letter-spacing:3px; color:var(--mut); margin:12px 0 8px; }
+    .dc-np  { font-size:.74rem; color:rgba(255,255,255,.25); font-style:italic; text-align:center; padding:8px; border:1px dashed rgba(255,255,255,.1); border-radius:6px; }
+
+    .dc.red-c  { border-color:rgba(224,40,40,.5); }
+    .dc.red-c  .dc-top { background:linear-gradient(135deg,rgba(200,0,0,.18),rgba(100,0,0,.1)); }
+    .dc.red-c:hover    { box-shadow:0 10px 40px rgba(224,40,40,.2); }
+    .dc.blue-c { border-color:rgba(44,92,232,.5); }
+    .dc.blue-c .dc-top { background:linear-gradient(135deg,rgba(30,60,220,.18),rgba(10,20,80,.1)); }
+    .dc.blue-c:hover   { box-shadow:0 10px 40px rgba(44,92,232,.2); }
+    .dc.grn-c  { border-color:rgba(34,176,64,.5); }
+    .dc.grn-c  .dc-top { background:linear-gradient(135deg,rgba(20,140,40,.18),rgba(5,60,15,.1)); }
+    .dc.grn-c:hover    { box-shadow:0 10px 40px rgba(34,176,64,.2); }
+    .dc.blk-c  { border-color:rgba(120,120,150,.4); }
+    .dc.blk-c  .dc-top { background:linear-gradient(135deg,rgba(80,80,100,.2),rgba(20,20,30,.1)); }
+    .dc.blk-c:hover    { box-shadow:0 10px 40px rgba(100,100,130,.15); }
+    .dc.ylw-c  { border-color:rgba(232,192,0,.5); }
+    .dc.ylw-c  .dc-top { background:linear-gradient(135deg,rgba(180,150,0,.18),rgba(80,60,0,.1)); }
+    .dc.ylw-c:hover    { box-shadow:0 10px 40px rgba(232,192,0,.2); }
+
+    /* CIRCUITS TAB */
+    .circ-sub-nav { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:28px; }
+    .circ-sub-btn { font-family:'Bebas Neue',sans-serif; font-size:.82rem; letter-spacing:3px; padding:10px 20px; border-radius:25px; border:2px solid rgba(255,255,255,.12); background:rgba(255,255,255,.03); color:rgba(255,255,255,.5); cursor:pointer; transition:all .2s; }
+    .circ-sub-btn:hover { border-color:rgba(240,190,48,.4); color:var(--gold); }
+    .circ-sub-btn.on { background:rgba(240,190,48,.12); border-color:var(--gold); color:var(--gold); }
+    .circ-page { display:none; }
+    .circ-page.on { display:block; animation:fadeIn .25s ease; }
+    .circ-hero { border-radius:14px; overflow:hidden; margin-bottom:24px; position:relative; }
+    .circ-hero img { width:100%; display:block; border-radius:14px; max-height:380px; object-fit:cover; }
+    .circ-hero-placeholder { min-height:220px; background:linear-gradient(135deg,rgba(10,10,30,.8),rgba(0,0,0,.6)); border-radius:14px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px; border:2px dashed rgba(255,255,255,.08); }
+    .circ-flag-big { font-size:4rem; }
+    .circ-ph-txt { font-family:'Bebas Neue',sans-serif; font-size:.72rem; letter-spacing:4px; color:var(--mut); }
+    .circ-hdr { margin-bottom:20px; }
+    .circ-round-tag { display:inline-block; font-family:'Bebas Neue',sans-serif; font-size:.72rem; letter-spacing:4px; color:var(--gold); border:1px solid rgba(240,190,48,.4); padding:4px 14px; border-radius:20px; margin-bottom:10px; }
+    .circ-name { font-family:'Racing Sans One',sans-serif; font-size:clamp(2rem,4vw,3.2rem); line-height:1; margin-bottom:6px; }
+    .circ-location { font-size:.75rem; letter-spacing:3px; color:var(--mut); margin-bottom:18px; }
+    .circ-facts-row { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:22px; }
+    .circ-fact { background:rgba(255,255,255,.03); border:1px solid var(--bdr); border-radius:10px; padding:14px 18px; flex:1; min-width:120px; text-align:center; }
+    .circ-fact-val { font-family:'Racing Sans One',sans-serif; font-size:1.6rem; color:var(--gold); line-height:1; }
+    .circ-fact-lbl { font-family:'Bebas Neue',sans-serif; font-size:.65rem; letter-spacing:3px; color:var(--mut); margin-top:4px; }
+    .circ-desc { font-size:.9rem; line-height:1.85; color:rgba(255,255,255,.68); border-left:3px solid var(--gold); padding:14px 20px; background:rgba(240,190,48,.04); border-radius:0 8px 8px 0; margin-bottom:18px; }
+    .circ-status-badge { display:inline-flex; align-items:center; gap:6px; font-family:'Bebas Neue',sans-serif; font-size:.72rem; letter-spacing:3px; padding:6px 16px; border-radius:20px; margin-bottom:18px; }
+    .circ-status-badge.done { background:rgba(240,190,48,.15); color:var(--gold); border:1px solid rgba(240,190,48,.35); }
+    .circ-status-badge.next { background:rgba(44,92,232,.15); color:#7aa0ff; border:1px solid rgba(44,92,232,.4); animation:pb 2s ease-in-out infinite; }
+    .circ-status-badge.upcoming { background:rgba(255,255,255,.04); color:rgba(255,255,255,.35); border:1px solid rgba(255,255,255,.08); }
+
+    .site-footer { background:rgba(0,0,0,.4); border-top:1px solid var(--bdr); padding:18px 36px; text-align:center; font-size:.72rem; letter-spacing:3px; color:var(--mut); }
+    hr.div { border:none; border-top:1px solid var(--bdr); margin:20px 0; }
+    .mt16 { margin-top:16px; }
+
+    @media(max-width:960px){
+      .main,.h-inner,.tab-nav{padding-left:18px;padding-right:18px;}
+      .g2{grid-template-columns:1fr;} .live-hero{flex-direction:column;} .hero-right{justify-content:center;width:100%;} .nxt-b{flex-direction:column;}
+    }
+    @media(max-width:640px){
+      .heat-logo{font-size:2.2rem;} .tab-btn{padding:10px 12px;font-size:.82rem;letter-spacing:1px;} .garage-grid{grid-template-columns:1fr;} .h-right{gap:8px;} .year-chips{display:none;}
+    }
+  </style>
+</head>
+<body>
+
+<div class="chk"></div>
+
+<header class="site-header">
+  <div class="h-inner">
+    <div class="logo-wrap">
+      <div class="heat-logo">HEAT</div>
+      <div class="logo-meta">
+        <span class="goat-pill">🐐 &nbsp;G.O.A.T. MODE&nbsp; 🐐</span>
+        <span class="logo-sub fr">Championnat Famille · Saison 1961 en cours</span>
+        <span class="logo-sub en">Family Championship · Season 1961 Active</span>
+      </div>
+    </div>
+    <div class="h-right">
+      <div class="year-chips">
+        <span class="y-chip on">1961</span><span class="y-sep">›</span>
+        <span class="y-chip off">1962</span><span class="y-sep">›</span>
+        <span class="y-chip off">1963</span>
+      </div>
+      <button class="lang-btn" onclick="toggleLang()" title="Changer de langue / Switch language">
+        <span class="lang-seg fr-s">FR</span>
+        <span style="opacity:.3;">|</span>
+        <span class="lang-seg en-s">EN</span>
+      </button>
+    </div>
+  </div>
+  <nav class="tab-nav" id="tabs">
+    <button class="tab-btn on" data-tab="live"><span class="tab-icon">🔴</span><span class="fr">DIRECT</span><span class="en">LIVE</span></button>
+    <button class="tab-btn" data-tab="calendar"><span class="tab-icon">📅</span><span class="fr">CALENDRIER</span><span class="en">CALENDAR</span></button>
+    <button class="tab-btn" data-tab="news"><span class="tab-icon">📰</span><span class="fr">ACTUALITÉS</span><span class="en">NEWS</span></button>
+    <button class="tab-btn" data-tab="garage"><span class="tab-icon">🏎️</span>GARAGE</button>
+    <button class="tab-btn" data-tab="circuits"><span class="tab-icon">🗺️</span><span class="fr">CIRCUITS</span><span class="en">CIRCUITS</span></button>
+  </nav>
+</header>
+
+<main class="main">
+
+<!-- ══ LIVE / DIRECT ══ -->
+<div class="panel on" id="panel-live">
+  <div class="live-hero">
+    <div>
+      <div class="hero-ey"><span class="fr">⚡ SAISON EN COURS</span><span class="en">⚡ SEASON IN PROGRESS</span></div>
+      <div class="hero-title">
+        <span class="fr">Championnat 1961<br><span style="color:var(--gold);">Saison</span></span>
+        <span class="en">1961 Championship<br><span style="color:var(--gold);">Season</span></span>
+      </div>
+      <div class="hero-prog">
+        <div class="p-step"><span class="pdot done"></span><span class="fr">🇬🇧 Grande-Bretagne</span><span class="en">🇬🇧 Great Britain</span></div>
+        <span class="ps">›</span>
+        <div class="p-step"><span class="pdot next"></span>🇺🇸 USA</div>
+        <span class="ps">›</span>
+        <div class="p-step"><span class="pdot todo"></span><span class="fr">🇮🇹 Italie</span><span class="en">🇮🇹 Italy</span></div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hs-card" style="border-color:var(--blue);background:rgba(44,92,232,.08);">
+        <div class="hs-p" style="color:var(--gold);">P1</div>
+        <div class="hs-n" style="color:var(--blue);">Basile</div>
+        <div class="hs-pt">9 PTS · POKE</div>
+      </div>
+      <div class="h-vs">VS</div>
+      <div class="hs-card" style="border-color:var(--red);background:rgba(224,40,40,.07);">
+        <div class="hs-p" style="color:var(--mut);">P4</div>
+        <div class="hs-n" style="color:var(--red);">Romain</div>
+        <div class="hs-pt">3 PTS · FERRARI</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="sh"><span class="fr">Classement Championnat</span><span class="en">Championship Standings</span></div>
+      <div class="ss"><span class="fr">Après Course 1 · Grande-Bretagne · 1961</span><span class="en">After Race 1 · Great Britain · 1961</span></div>
+      <table class="stbl">
+        <thead><tr>
+          <th style="width:46px;">#</th>
+          <th><span class="fr">Pilote &amp; Voiture</span><span class="en">Driver &amp; Car</span></th>
+          <th style="width:70px;text-align:center;">R1</th>
+          <th style="width:70px;text-align:right;">PTS</th>
+        </tr></thead>
+        <tbody>
+          <tr class="rb">
+            <td><div class="rk g">1</div></td>
+            <td><div class="dc-row"><div class="dc-dot" style="background:var(--blue);"></div><div><div class="dn">Basile <span class="you" style="background:rgba(44,92,232,.22);color:var(--blue);">YOU</span></div><div class="dc-car-s">🚗 POKE</div></div></div></td>
+            <td class="r-c">🥇 9</td><td class="pts-c">9</td>
+          </tr>
+          <tr>
+            <td><div class="rk">2</div></td>
+            <td><div class="dc-row"><div class="dc-dot" style="background:var(--grn);"></div><div><div class="dn">Audrey</div><div class="dc-car-s">🌿 BULBI</div></div></div></td>
+            <td class="r-c">🥈 6</td><td class="pts-c">6</td>
+          </tr>
+          <tr>
+            <td><div class="rk">3</div></td>
+            <td><div class="dc-row"><div class="dc-dot" style="background:var(--blk);"></div><div><div class="dn">Diane</div><div class="dc-car-s">🌲 FORÊT NOIRE</div></div></div></td>
+            <td class="r-c">🥉 4</td><td class="pts-c">4</td>
+          </tr>
+          <tr class="rr">
+            <td><div class="rk">4</div></td>
+            <td><div class="dc-row"><div class="dc-dot" style="background:var(--red);"></div><div><div class="dn">Romain <span class="you" style="background:rgba(224,40,40,.22);color:var(--red);">YOU</span></div><div class="dc-car-s">🏎️ FERRARI</div></div></div></td>
+            <td class="r-c">4e · 3</td><td class="pts-c">3</td>
+          </tr>
+          <tr>
+            <td><div class="rk">5</div></td>
+            <td><div class="dc-row"><div class="dc-dot" style="background:var(--ylw);"></div><div><div class="dn">Barnabé</div><div class="dc-car-s">🍋 LA TORPILLE DORÉE</div></div></div></td>
+            <td class="r-c">5e · 2</td><td class="pts-c">2</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top:14px;font-size:.76rem;letter-spacing:2px;text-align:center;color:var(--mut);">
+        <span class="fr">🔥 Romain accuse 6 pts de retard — 2 courses pour revenir !</span>
+        <span class="en">🔥 Romain trails by 6 points — 2 races left to make up ground!</span>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div class="card" style="border-top:3px solid var(--gold);">
+        <div class="r-round"><span class="fr">Manche 1 sur 3 · Saison 1961</span><span class="en">Round 1 of 3 · Season 1961</span></div>
+        <div class="r-name"><span class="fr">🇬🇧 Grande-Bretagne</span><span class="en">🇬🇧 Great Britain</span></div>
+        <div class="r-circ"><span class="fr">Circuit de Silverstone · Angleterre</span><span class="en">Silverstone Circuit · England</span></div>
+
+        <div class="circuit-img-wrap">
+          <img src="circuit-gb.jpg" alt="Silverstone" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <div class="circuit-placeholder" style="display:none;">
+            <div class="ci-icon">🗺️</div>
+            <div class="ci-txt fr">📸 Déposez <strong>circuit-gb.jpg</strong> dans le même dossier pour voir le tracé</div>
+            <div class="ci-txt en">📸 Drop <strong>circuit-gb.jpg</strong> in the same folder to show the circuit map</div>
+          </div>
+        </div>
+
+        <div class="r-story fr">🔥 La <strong style="color:var(--red);">FERRARI ROUGE</strong> s'est élancée comme une fusée — un départ foudroyant. Mais <strong style="color:var(--blue);">POKE</strong> l'a chassé avec la précision froide d'un dresseur Pokémon. L'amélioration <em>Carrosserie</em> de Basile absorbait chaque vague de chaleur dans les virages tandis que le <em>Turbo</em> délivrait le coup de grâce dans les lignes droites. <strong>BLEU gagne ! 🏁</strong></div>
+        <div class="r-story en">🔥 Romain's <strong style="color:var(--red);">FERRARI</strong> launched like a rocket — a thunderous start that left everyone stunned. But <strong style="color:var(--blue);">POKE</strong> hunted him down with cold Pokémon-trainer precision. Basile's <em>Body</em> absorbed every corner while the <em>Turbo</em> delivered the decisive blow. <strong>BLUE wins! 🏁</strong></div>
+
+        <div class="rres">
+          <div class="rrow p1"><span class="med">🥇</span><div class="rdot" style="background:var(--blue);"></div><div class="ri"><div class="rn">Basile</div><div class="rc">POKE · Blue</div></div><span class="rpt">9 pts</span></div>
+          <div class="rrow"><span class="med">🥈</span><div class="rdot" style="background:var(--grn);"></div><div class="ri"><div class="rn">Audrey</div><div class="rc">BULBI · Green</div></div><span class="rpt">6 pts</span></div>
+          <div class="rrow"><span class="med">🥉</span><div class="rdot" style="background:var(--blk);"></div><div class="ri"><div class="rn">Diane</div><div class="rc">FORÊT NOIRE · Black</div></div><span class="rpt">4 pts</span></div>
+          <div class="rrow"><span class="rpos">4</span><div class="rdot" style="background:var(--red);"></div><div class="ri"><div class="rn">Romain</div><div class="rc">FERRARI · Red</div></div><span class="rpt">3 pts</span></div>
+          <div class="rrow"><span class="rpos">5</span><div class="rdot" style="background:var(--ylw);"></div><div class="ri"><div class="rn">Barnabé Cornichon</div><div class="rc">LA TORPILLE DORÉE · Yellow</div></div><span class="rpt">2 pts</span></div>
+        </div>
+
+        <div class="upg-block">
+          <div class="upg-t">🃏 <span class="fr">CARTES AMÉLIORATION · COURSE 1</span><span class="en">UPGRADE CARDS · RACE 1</span></div>
+          <div class="upg-pair mt16">
+            <div class="upg-who">
+              <div class="upg-wn"><div class="upg-wd" style="background:var(--blue);"></div>Basile · POKE</div>
+              <div class="upg-row">
+                <div class="hcard body"><div class="hc-tp">AMÉ</div><div class="hc-ico">🛡️</div><div class="hc-nm fr">CARROSSERIE</div><div class="hc-nm en">BODY</div><div class="hc-fx fr">+1 refroidissement après virage</div><div class="hc-fx en">+1 cool after corner</div></div>
+                <div class="hcard turbo"><div class="hc-tp">AMÉ</div><div class="hc-ico">⚡</div><div class="hc-nm">TURBO</div><div class="hc-fx fr">+1 vitesse en boost</div><div class="hc-fx en">+1 speed on boost</div></div>
+              </div>
+            </div>
+            <div class="upg-who">
+              <div class="upg-wn"><div class="upg-wd" style="background:var(--red);"></div>Romain · FERRARI</div>
+              <div class="upg-row">
+                <div class="hcard wings"><div class="hc-tp">AMÉ</div><div class="hc-ico">🪁</div><div class="hc-nm fr">AILERONS</div><div class="hc-nm en">WINGS</div><div class="hc-fx fr">-1 seuil chaleur virage</div><div class="hc-fx en">-1 heat at corners</div></div>
+                <div class="hcard tires"><div class="hc-tp">AMÉ</div><div class="hc-ico">🏁</div><div class="hc-nm fr">PNEUS</div><div class="hc-nm en">TIRES</div><div class="hc-fx fr">Défausse 1 Heat</div><div class="hc-fx en">Discard 1 Heat</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nxt-b">
+        <div>
+          <div class="nxt-lbl"><span class="fr">⚡ PROCHAINE COURSE · MANCHE 2 sur 3</span><span class="en">⚡ UP NEXT · RACE 2 OF 3</span></div>
+          <div class="nxt-name">🇺🇸 <span class="fr">États-Unis</span><span class="en">United States</span></div>
+          <div class="nxt-circ">Watkins Glen · New York · 1961</div>
+          <div class="nxt-info fr"><strong style="color:var(--red);">Romain</strong> peut-il combler 6 pts sur sol américain ?<br><strong style="color:var(--blue);">Basile</strong> gardera-t-il son calme à Watkins Glen ?</div>
+          <div class="nxt-info en">Can <strong style="color:var(--red);">Romain</strong> close the 6-point gap on American soil?<br>Will <strong style="color:var(--blue);">Basile</strong> keep his cool at The Glen?</div>
+        </div>
+        <div class="nxt-cta fr">Démarrez vos moteurs ! 🏁</div>
+        <div class="nxt-cta en">Start Your Engines! 🏁</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CALENDRIER / CALENDAR ══ -->
+<div class="panel" id="panel-calendar">
+  <div class="sh"><span class="fr">Calendrier du Championnat</span><span class="en">Championship Calendar</span></div>
+  <div class="ss"><span class="fr">G.O.A.T. Mode · Programme complet · 1961–1963</span><span class="en">G.O.A.T. Mode · Full Programme · 1961–1963</span></div>
+
+  <div class="champ-blk">
+    <div class="champ-head">
+      <div class="champ-yr on">1961</div>
+      <div class="champ-tag on"><span class="fr">🔥 EN COURS</span><span class="en">🔥 IN PROGRESS</span></div>
+      <div class="champ-pts"><span style="color:var(--blue);">Basile 9 pts</span> &nbsp;·&nbsp; <span style="color:var(--red);">Romain 3 pts</span></div>
+    </div>
+    <div class="cal-row">
+      <div class="cal-card done"><div class="cc-rn">R1</div><div class="cc-flag">🇬🇧</div>
+        <div class="cc-name fr">Grande-Bretagne</div><div class="cc-name en">Great Britain</div>
+        <div class="cc-circ fr">Silverstone · Angleterre</div><div class="cc-circ en">Silverstone · England</div>
+        <div class="cc-badge done fr">✓ Terminée</div><div class="cc-badge done en">✓ Completed</div>
+        <div class="cc-winner"><div class="cc-wd" style="background:var(--blue);"></div><span class="fr">Vainqueur : Basile</span><span class="en">Winner: Basile</span></div>
+      </div>
+      <div class="cal-card next"><div class="cc-rn">R2</div><div class="cc-flag">🇺🇸</div>
+        <div class="cc-name fr">États-Unis</div><div class="cc-name en">United States</div>
+        <div class="cc-circ">Watkins Glen · New York</div>
+        <div class="cc-badge next fr">⚡ Prochaine</div><div class="cc-badge next en">⚡ Next Race</div>
+      </div>
+      <div class="cal-card todo"><div class="cc-rn">R3</div><div class="cc-flag">🇮🇹</div>
+        <div class="cc-name fr">Italie</div><div class="cc-name en">Italy</div>
+        <div class="cc-circ">Monza · Italie</div>
+        <div class="cc-badge todo fr">À venir</div><div class="cc-badge todo en">Upcoming</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="champ-blk">
+    <div class="champ-head">
+      <div class="champ-yr off">1962</div>
+      <div class="champ-tag off"><span class="fr">🔒 Verrouillé — terminez 1961 d'abord !</span><span class="en">🔒 Locked — finish 1961 first!</span></div>
+    </div>
+    <div class="cal-row">
+      <div class="cal-card locked"><div class="cc-rn">R1</div><div class="cc-flag">🇮🇹</div><div class="cc-name fr">Italie</div><div class="cc-name en">Italy</div><div class="cc-circ">Monza</div><div class="cc-badge locked fr">Verrouillé</div><div class="cc-badge locked en">Locked</div></div>
+      <div class="cal-card locked"><div class="cc-rn">R2</div><div class="cc-flag">🇬🇧</div><div class="cc-name fr">Grande-Bretagne</div><div class="cc-name en">Great Britain</div><div class="cc-circ">Silverstone</div><div class="cc-badge locked fr">Verrouillé</div><div class="cc-badge locked en">Locked</div></div>
+      <div class="cal-card locked"><div class="cc-rn">R3</div><div class="cc-flag">🇫🇷</div><div class="cc-name fr">France</div><div class="cc-name en">France</div><div class="cc-circ">Circuit de la Sarthe</div><div class="cc-badge locked fr">Verrouillé</div><div class="cc-badge locked en">Locked</div></div>
+    </div>
+  </div>
+
+  <div class="champ-blk">
+    <div class="champ-head">
+      <div class="champ-yr off">1963</div>
+      <div class="champ-tag off"><span class="fr">🔒 La grande finale</span><span class="en">🔒 The grand finale</span></div>
+    </div>
+    <div class="cal-row">
+      <div class="cal-card locked"><div class="cc-rn">R1</div><div class="cc-flag">🇺🇸</div><div class="cc-name fr">États-Unis</div><div class="cc-name en">United States</div><div class="cc-circ">Watkins Glen</div><div class="cc-badge locked fr">Verrouillé</div><div class="cc-badge locked en">Locked</div></div>
+      <div class="cal-card locked"><div class="cc-rn">R2</div><div class="cc-flag">🇬🇧</div><div class="cc-name fr">Grande-Bretagne</div><div class="cc-name en">Great Britain</div><div class="cc-circ">Silverstone</div><div class="cc-badge locked fr">Verrouillé</div><div class="cc-badge locked en">Locked</div></div>
+      <div class="cal-card locked"><div class="cc-rn">R3</div><div class="cc-flag">🇫🇷</div><div class="cc-name fr">France</div><div class="cc-name en">France</div><div class="cc-circ">Circuit de la Sarthe</div><div class="cc-badge locked fr">Verrouillé</div><div class="cc-badge locked en">Locked</div></div>
+      <div class="cal-card locked"><div class="cc-rn">R4</div><div class="cc-flag">🇮🇹</div><div class="cc-name fr">Italie</div><div class="cc-name en">Italy</div><div class="cc-circ">Monza</div><div class="cc-badge locked fr">Verrouillé</div><div class="cc-badge locked en">Locked</div></div>
+    </div>
+  </div>
+
+  <div class="card" style="max-width:520px;">
+    <div class="sh" style="font-size:1.4rem;"><span class="fr">Barème des points</span><span class="en">Points System</span></div>
+    <div class="ss" style="margin-bottom:0;"><span class="fr">Points par position d'arrivée</span><span class="en">Points per finishing position</span></div>
+    <div class="pts-sys">
+      <div class="pt-box p1"><div class="pt-val" style="color:var(--gold);">9</div><div class="pt-lbl">P1</div></div>
+      <div class="pt-box px"><div class="pt-val">6</div><div class="pt-lbl">P2</div></div>
+      <div class="pt-box px"><div class="pt-val">4</div><div class="pt-lbl">P3</div></div>
+      <div class="pt-box px"><div class="pt-val">3</div><div class="pt-lbl">P4</div></div>
+      <div class="pt-box px"><div class="pt-val">2</div><div class="pt-lbl">P5</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ACTUALITÉS / NEWS ══ -->
+<div class="panel" id="panel-news">
+  <div class="news-wrap">
+    <div class="rh-header">
+      <div class="rh-title"><span class="fr">📚 Historique des Grands Prix</span><span class="en">📚 Race History</span></div>
+      <div class="rh-count"><span class="fr">1 course disputée</span><span class="en">1 race completed</span></div>
+    </div>
+
+    <!-- RACE 1 -->
+    <div class="rh-item" id="rh-1">
+      <button class="rh-toggle open" onclick="toggleRH(1)">
+        <div class="rh-rn"><span class="fr">MANCHE 1</span><span class="en">RACE 1</span></div>
+        <div class="rh-flag">🇬🇧</div>
+        <div class="rh-info">
+          <div class="rh-nm"><span class="fr">Grande-Bretagne</span><span class="en">Great Britain</span></div>
+          <div class="rh-win"><span class="fr">Vainqueur : </span><span class="en">Winner: </span><span>Basile / POKE 🥇</span></div>
+        </div>
+        <div class="rh-badge">1961</div>
+        <div class="rh-arrow">▼</div>
+      </button>
+      <div class="rh-content open" id="rh-content-1">
+
+        <!-- FR REPORT -->
+        <div class="fr">
+          <div class="art-hdr-sm">
+            <div class="art-tag">🇬🇧 RAPPORT DE COURSE · MANCHE 1 · SAISON 1961</div>
+            <div class="art-title-sm">POKE frappe en premier<br><span style="color:var(--gold);">à Silverstone</span></div>
+            <div class="art-meta">Circuit de Silverstone · Angleterre · 1961 · Manche 1/3</div>
+          </div>
+          <div class="circuit-img-wrap">
+            <img src="circuit-gb.jpg" alt="Silverstone" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+            <div class="circuit-placeholder" style="display:none;"><div class="ci-icon">🗺️</div><div class="ci-txt">📸 Déposez <strong>circuit-gb.jpg</strong> ici</div></div>
+          </div>
+          <p class="art-lead">Quand les feux se sont éteints sur Silverstone, la <strong style="color:var(--red);">FERRARI ROUGE</strong> s'est élancée comme une fusée depuis Cap Canaveral. Le départ de Romain était si explosif que tout le plateau en est resté stupéfait. Mais la course s'écrit dans le dernier tour, pas dans le premier virage.</p>
+          <p class="art-p">Tour après tour, la <strong style="color:var(--blue);">POKE BLEUE</strong> a progressé avec la patience calculée d'un dresseur Pokémon choisissant l'attaque parfaite. L'amélioration <em>Carrosserie</em> absorbait la chaleur de chaque virage comme un bouclier thermique, et le <em>Turbo</em> offrait une accélération dévastatrice dans chaque ligne droite.</p>
+          <div class="fact-box">
+            <div class="fact-t">🎖️ FAITS DE COURSE</div>
+            <div class="fact-grid">
+              <div class="fact-item"><div class="fact-dot" style="background:var(--red);"></div><div class="fact-txt"><strong>Meilleur départ :</strong> Romain (Ferrari) — envol de fusée 🚀</div></div>
+              <div class="fact-item"><div class="fact-dot" style="background:var(--blue);"></div><div class="fact-txt"><strong>Meilleure remontée :</strong> Basile (POKE) 🏆</div></div>
+              <div class="fact-item"><div class="fact-dot" style="background:var(--ylw);"></div><div class="fact-txt"><strong>Le plus mystérieux :</strong> Barnabé — sirotre du thé 🍵</div></div>
+            </div>
+          </div>
+          <div class="art-h2">🏁 Classement final</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div class="rrow p1"><span class="med">🥇</span><div class="rdot" style="background:var(--blue);"></div><div class="ri"><div class="rn">Basile</div><div class="rc">POKE</div></div><span class="rpt">9 pts</span></div>
+            <div class="rrow"><span class="med">🥈</span><div class="rdot" style="background:var(--grn);"></div><div class="ri"><div class="rn">Audrey</div><div class="rc">BULBI</div></div><span class="rpt">6 pts</span></div>
+            <div class="rrow"><span class="med">🥉</span><div class="rdot" style="background:var(--blk);"></div><div class="ri"><div class="rn">Diane</div><div class="rc">FORÊT NOIRE</div></div><span class="rpt">4 pts</span></div>
+            <div class="rrow"><span class="rpos">4</span><div class="rdot" style="background:var(--red);"></div><div class="ri"><div class="rn">Romain</div><div class="rc">FERRARI</div></div><span class="rpt">3 pts</span></div>
+            <div class="rrow"><span class="rpos">5</span><div class="rdot" style="background:var(--ylw);"></div><div class="ri"><div class="rn">Barnabé Cornichon</div><div class="rc">LA TORPILLE DORÉE</div></div><span class="rpt">2 pts</span></div>
+          </div>
+          <div class="art-h2">🃏 Améliorations jouées</div>
+          <div class="upg-pair mt16">
+            <div class="upg-who"><div class="upg-wn"><div class="upg-wd" style="background:var(--blue);"></div>Basile</div>
+              <div class="upg-row">
+                <div style="width:76px;"><img src="card-body.jpg" style="width:76px;border-radius:7px;border:2px solid #4a6be0;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="hcard body" style="display:none;"><div class="hc-tp">AMÉ</div><div class="hc-ico">🛡️</div><div class="hc-nm">CARROSSERIE</div></div></div>
+                <div style="width:76px;"><img src="card-turbo.jpg" style="width:76px;border-radius:7px;border:2px solid #e85000;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="hcard turbo" style="display:none;"><div class="hc-tp">AMÉ</div><div class="hc-ico">⚡</div><div class="hc-nm">TURBO</div></div></div>
+              </div>
+            </div>
+            <div class="upg-who"><div class="upg-wn"><div class="upg-wd" style="background:var(--red);"></div>Romain</div>
+              <div class="upg-row">
+                <div style="width:76px;"><img src="card-wings.jpg" style="width:76px;border-radius:7px;border:2px solid #00b0d8;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="hcard wings" style="display:none;"><div class="hc-tp">AMÉ</div><div class="hc-ico">🪁</div><div class="hc-nm">AILERONS</div></div></div>
+                <div style="width:76px;"><img src="card-tires.jpg" style="width:76px;border-radius:7px;border:2px solid #b0a000;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="hcard tires" style="display:none;"><div class="hc-tp">AMÉ</div><div class="hc-ico">🏁</div><div class="hc-nm">PNEUS</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- EN REPORT -->
+        <div class="en">
+          <div class="art-hdr-sm">
+            <div class="art-tag">🇬🇧 RACE REPORT · ROUND 1 · SEASON 1961</div>
+            <div class="art-title-sm">POKE Strikes First<br><span style="color:var(--gold);">at Silverstone</span></div>
+            <div class="art-meta">Silverstone Circuit · England · 1961 · Round 1/3</div>
+          </div>
+          <div class="circuit-img-wrap">
+            <img src="circuit-gb.jpg" alt="Silverstone" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+            <div class="circuit-placeholder" style="display:none;"><div class="ci-icon">🗺️</div><div class="ci-txt">📸 Drop <strong>circuit-gb.jpg</strong> here</div></div>
+          </div>
+          <p class="art-lead">When the lights went out over Silverstone, the <strong style="color:var(--red);">RED FERRARI</strong> launched like a rocket from Cape Canaveral. Romain's start was so explosive it left the entire field stunned. But races are won in the final lap — not the first corner.</p>
+          <p class="art-p">Lap after lap, the <strong style="color:var(--blue);">BLUE POKE</strong> picked its way through with the calculated patience of a Pokémon trainer. A <em>Body</em> upgrade absorbed the heat of each corner and a screaming <em>Turbo Charger</em> delivered devastating acceleration on every straight.</p>
+          <div class="fact-box">
+            <div class="fact-t">🎖️ RACE FACTS</div>
+            <div class="fact-grid">
+              <div class="fact-item"><div class="fact-dot" style="background:var(--red);"></div><div class="fact-txt"><strong>Best Start:</strong> Romain (Ferrari) 🚀</div></div>
+              <div class="fact-item"><div class="fact-dot" style="background:var(--blue);"></div><div class="fact-txt"><strong>Best Recovery:</strong> Basile (POKE) 🏆</div></div>
+              <div class="fact-item"><div class="fact-dot" style="background:var(--ylw);"></div><div class="fact-txt"><strong>Most Mysterious:</strong> Barnabé — sipping tea 🍵</div></div>
+            </div>
+          </div>
+          <div class="art-h2">🏁 Final Classification</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div class="rrow p1"><span class="med">🥇</span><div class="rdot" style="background:var(--blue);"></div><div class="ri"><div class="rn">Basile</div><div class="rc">POKE</div></div><span class="rpt">9 pts</span></div>
+            <div class="rrow"><span class="med">🥈</span><div class="rdot" style="background:var(--grn);"></div><div class="ri"><div class="rn">Audrey</div><div class="rc">BULBI</div></div><span class="rpt">6 pts</span></div>
+            <div class="rrow"><span class="med">🥉</span><div class="rdot" style="background:var(--blk);"></div><div class="ri"><div class="rn">Diane</div><div class="rc">FORÊT NOIRE</div></div><span class="rpt">4 pts</span></div>
+            <div class="rrow"><span class="rpos">4</span><div class="rdot" style="background:var(--red);"></div><div class="ri"><div class="rn">Romain</div><div class="rc">FERRARI</div></div><span class="rpt">3 pts</span></div>
+            <div class="rrow"><span class="rpos">5</span><div class="rdot" style="background:var(--ylw);"></div><div class="ri"><div class="rn">Barnabé Cornichon</div><div class="rc">LA TORPILLE DORÉE</div></div><span class="rpt">2 pts</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <!-- Add Race 2 here after USA is played — copy the rh-item block above -->
+
+    <div style="margin-top:24px;background:rgba(44,92,232,.07);border:1px solid rgba(44,92,232,.22);border-radius:8px;padding:16px 20px;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:.75rem;letter-spacing:4px;color:var(--blue);margin-bottom:6px;">
+        <span class="fr">PROCHAINE → MANCHE 2 · ÉTATS-UNIS · WATKINS GLEN</span>
+        <span class="en">UP NEXT → RACE 2 · UNITED STATES · WATKINS GLEN</span>
+      </div>
+      <div style="font-size:.86rem;color:rgba(255,255,255,.6);line-height:1.7;">
+        <span class="fr">Romain peut-il renverser la situation sur sol américain ? Basile, serein comme un Pokédex national, chassera sa deuxième victoire consécutive.</span>
+        <span class="en">Can Romain find his rhythm on American soil? Basile, as serene as a national Pokédex, will be hunting for his second consecutive win.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ GARAGE ══ -->
+<div class="panel" id="panel-garage">
+  <div class="sh"><span class="fr">Pilotes &amp; Voitures</span><span class="en">Drivers &amp; Cars</span></div>
+  <div class="ss"><span class="fr">Roster du Championnat G.O.A.T. · Saison 1961</span><span class="en">G.O.A.T. Championship Roster · Season 1961</span></div>
+  <div class="garage-grid">
+
+    <!-- BASILE -->
+    <div class="dc blue-c">
+      <div class="dc-top" data-c="🔵">
+        <div class="dc-av" style="border-color:var(--blue);background:rgba(44,92,232,.2);">🔵</div>
+        <div class="dc-id"><div class="dc-drv" style="color:var(--blue);">Basile</div><div class="dc-cn" style="color:var(--blue);"><span class="fr">Voiture : POKE</span><span class="en">Car: POKE</span></div></div>
+        <div class="dc-num" style="color:var(--blue);">2</div>
+      </div>
+      <div class="dc-bd">
+        <div class="dc-bio fr">Le stratège méthodique. Quand Basile ne calcule pas la ligne de corde parfaite (au moyen des intégrales, sans doute), il lit des mangas ou complète son Pokédex. Ne vous laissez pas tromper par son calme apparent — sous ce casque se cache un dresseur de combat prêt à utiliser <em>Tranche-Vent</em> sur tout votre plan de jeu. 🎯</div>
+        <div class="dc-bio en">The methodical strategist. When Basile isn't calculating the perfect racing line (using calculus, probably), he's reading manga or filling his Pokédex. Don't let the calm exterior fool you — inside that helmet is a battle-ready trainer about to <em>Swift</em> your entire game plan. 🎯</div>
+        <div class="dc-stat"><span class="dc-si">🏆</span><span class="dc-sl fr">CLASSEMENT 1961</span><span class="dc-sl en">1961 STANDING</span><span class="dc-sv" style="color:var(--gold);">P1 · 9 PTS</span></div>
+        <div class="dc-stat"><span class="dc-si">🏁</span><span class="dc-sl fr">VICTOIRES</span><span class="dc-sl en">WINS</span><span class="dc-sv" style="color:var(--gold);">1 🇬🇧</span></div>
+        <hr class="dc-div">
+        <div class="dc-lt fr">CENTRES D'INTÉRÊT</div><div class="dc-lt en">INTERESTS</div>
+        <div class="dc-lks"><span class="dc-lk">🎮 Pokémon</span><span class="dc-lk">📐 Maths</span><span class="dc-lk">📚 Manga</span><span class="dc-lk fr">📊 Statistiques</span><span class="dc-lk en">📊 Statistics</span></div>
+        <div class="dc-ct fr">AMÉLIORATIONS COURSE 1</div><div class="dc-ct en">RACE 1 UPGRADES</div>
+        <div class="upg-row">
+          <div class="hcard body"><div class="hc-tp">AMÉ</div><div class="hc-ico">🛡️</div><div class="hc-nm fr">CARROSSERIE</div><div class="hc-nm en">BODY</divv><div class="hc-fx fr">+1 refroidissement</div><div class="hc-fx en">Extra cooling</div></div>
+          <div class="hcard turbo"><div class="hc-tp">AMÉ</div><div class="hc-ico">⚡</div><div class="hc-nm">TURBO</div><div class="hc-fx fr">+1 vitesse boost</div><div class="hc-fx en">+1 boost speed</div></div>
+        </div>
+        <hr class="dc-div">
+        <div class="dc-ct fr">🔧 INGÉNIEURS</div><div class="dc-ct en">🔧 ENGINEERS</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;">
+          <div class="dc-stat"><span class="dc-si">🏗️</span><span class="dc-sl fr">CHÂSSIS</span><span class="dc-sl en">CHASSIS</span><span class="dc-sv" style="color:var(--blue);">Téo</span></div>
+          <div class="dc-stat"><span class="dc-si">⚙️</span><span class="dc-sl fr">MOTEUR</span><span class="dc-sl en">ENGINE</span><span class="dc-sv" style="color:var(--blue);">Elia</span></div>
+        </div>
+        <div class="circuit-img-wrap">
+          <img src="bleu_poke_voiture.jpg" alt="POKE" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <div class="circuit-placeholder" style="display:none;"><div class="ci-icon">🚗</div><div class="ci-txt fr">📸 Déposez <strong>bleu_poke_voiture.jpg</strong> ici</div><div class="ci-txt en">📸 Drop <strong>bleu_poke_voiture.jpg</strong> here</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROMAIN -->
+    <div class="dc red-c">
+      <div class="dc-top" data-c="🔴">
+        <div class="dc-av" style="border-color:var(--red);background:rgba(224,40,40,.2);">🔴</div>
+        <div class="dc-id"><div class="dc-drv" style="color:var(--red);">Romain</div><div class="dc-cn" style="color:var(--red);"><span class="fr">Voiture : FERRARI</span><span class="en">Car: FERRARI</span></div></div>
+        <div class="dc-num" style="color:var(--red);">1</div>
+      </div>
+      <div class="dc-bd">
+        <div class="dc-bio fr">Ingénieur logiciel le jour, légende du Prancing Horse la nuit, rêvant de garer sa Ferrari au milieu d'une forêt tropicale. Romain aime ses enfants un tout petit peu plus que sa voiture (à vérifier). Son départ en Grande-Bretagne était absolument sensationnel. La fin de la course… un chantier en cours. 💻🌴❤️</div>
+        <div class="dc-bio en">Software engineer by day, would-be Prancing Horse legend by night, dreaming of parking his Ferrari in a tropical jungle. Romain loves his kids more than his Ferrari (slightly). His start in Great Britain was absolutely sensational. The finish… a work in progress. 💻🌴❤️</div>
+        <div class="dc-stat"><span class="dc-si">🏆</span><span class="dc-sl fr">CLASSEMENT 1961</span><span class="dc-sl en">1961 STANDING</span><span class="dc-sv" style="color:var(--red);">P4 · 3 PTS</span></div>
+        <div class="dc-stat"><span class="dc-si">🚀</span><span class="dc-sl fr">MEILLEUR MOMENT</span><span class="dc-sl en">BEST MOMENT</span><span class="dc-sv fr">Départ Silverstone 🔥</span><span class="dc-sv en">Silverstone Start 🔥</span></div>
+        <hr class="dc-div">
+        <div class="dc-lt fr">CENTRES D'INTÉRÊT</div><div class="dc-lt en">INTERESTS</div>
+        <div class="dc-lks"><span class="dc-lk fr">💻 Programmation</span><span class="dc-lk en">💻 Coding</span><span class="dc-lk fr">🌴 Forêt tropicale</span><span class="dc-lk en">🌴 Tropical Forest</span><span class="dc-lk">🏎️ Ferrari</span><span class="dc-lk fr">❤️ Ses enfants</span><span class="dc-lk en">❤️ His Kids</span></div>
+        <div class="dc-ct fr">AMÉLIORATIONS COURSE 1</div><div class="dc-ct en">RACE 1 UPGRADES</div>
+        <div class="upg-row">
+          <div class="hcard wings"><div class="hc-tp">AMÉ</div><div class="hc-ico">🪁</div><div class="hc-nm fr">AILERONS</div><div class="hc-nm en">WINGS</div><div class="hc-fx fr">Avantage virage</div><div class="hc-fx en">Corner boost</div></div>
+          <div class="hcard tires"><div class="hc-tp">AMÉ</div><div class="hc-ico">🏁</div><div class="hc-nm fr">PNEUS</div><div class="hc-nm en">TIRES</div><div class="hc-fx fr">Défausse 1 Heat</div><div class="hc-fx en">Discard 1 Heat</div></div>
+        </div>
+        <hr class="dc-div">
+        <div class="dc-ct fr">🔧 INGÉNIEURS</div><div class="dc-ct en">🔧 ENGINEERS</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;">
+          <div class="dc-stat"><span class="dc-si">🏗️</span><span class="dc-sl fr">CHÂSSIS</span><span class="dc-sl en">CHASSIS</span><span class="dc-sv" style="color:var(--red);">Chelmi</span></div>
+          <div class="dc-stat"><span class="dc-si">⚙️</span><span class="dc-sl fr">MOTEUR</span><span class="dc-sl en">ENGINE</span><span class="dc-sv" style="color:var(--red);">Michel</span></div>
+        </div>
+        <div class="circuit-img-wrap">
+          <img src="rouge_ferrari_312.jpg" alt="Ferrari" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <div class="circuit-placeholder" style="display:none;"><div class="ci-icon">🏎️</div><div class="ci-txt fr">📸 Déposez <strong>rouge_ferrari_312.jpg</strong> ici</div><div class="ci-txt en">📸 Drop <strong>rouge_ferrari_312.jpg</strong> here</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUDREY -->
+    <div class="dc grn-c">
+      <div class="dc-top" data-c="🟢">
+        <div class="dc-av" style="border-color:var(--grn);background:rgba(34,176,64,.2);">🟢</div>
+        <div class="dc-id"><div class="dc-drv" style="color:var(--grn);">Audrey</div><div class="dc-cn" style="color:var(--grn);"><span class="fr">Voiture : BULBI</span><span class="en">Car: BULBI</span></div></div>
+        <div class="dc-num" style="color:var(--grn);">3</div>
+      </div>
+      <div class="dc-bd">
+        <div class="dc-bio fr">Le joker serein du paddock. Pendant que les autres stressent sur les limites de virage, Audrey improvise une suite d'accords. BULBI ronronne au rythme de sa nouvelle guitare — quelque part entre une berceuse et un tour chrono inexplicablement rapide. 🎵</div>
+        <div class="dc-bio en">The serene wildcard of the paddock. While others stress about corner limits, Audrey is improvising a chord progression. BULBI hums along to her new guitar — somewhere between a lullaby and an inexplicably fast lap. 🎵</div>
+        <div class="dc-stat"><span class="dc-si">🏆</span><span class="dc-sl fr">CLASSEMENT 1961</span><span class="dc-sl en">1961 STANDING</span><span class="dc-sv" style="color:var(--grn);">P2 · 6 PTS</span></div>
+        <hr class="dc-div">
+        <div class="dc-lt fr">CENTRES D'INTÉRÊT</div><div class="dc-lt en">INTERESTS</div>
+        <div class="dc-lks"><span class="dc-lk fr">🎵 Musique</span><span class="dc-lk en">🎵 Music</span><span class="dc-lk fr">🎸 Guitare</span><span class="dc-lk en">🎸 Guitar</span><span class="dc-lk fr">🌿 Sérénité</span><span class="dc-lk en">🌿 Serenity</span></div>
+        <div class="dc-ct fr">STATUT</div><div class="dc-ct en">STATUS</div>
+        <div class="dc-np fr">🎸 Paddock uniquement — mais BULBI se podie toute seule !</div>
+        <div class="dc-np en">🎸 Watching from the paddock — but BULBI drives itself to the podium!</div>
+        <hr class="dc-div">
+        <div class="dc-ct fr">🔧 INGÉNIEURS</div><div class="dc-ct en">🔧 ENGINEERS</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;">
+          <div class="dc-stat"><span class="dc-si">🏗️</span><span class="dc-sl fr">CHÂSSIS</span><span class="dc-sl en">CHASSIS</span><span class="dc-sv" style="color:var(--grn);">Marie</span></div>
+          <div class="dc-stat"><span class="dc-si">⚙️</span><span class="dc-sl fr">MOTEUR</span><span class="dc-sl en">ENGINE</span><span class="dc-sv" style="color:var(--grn);">Ève</span></div>
+        </div>
+        <div class="circuit-img-wrap">
+          <img src="vert_bulbi_voiture.jpg" alt="BULBI" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <div class="circuit-placeholder" style="display:none;"><div class="ci-icon">🌿</div><div class="ci-txt fr">📸 Déposez <strong>vert_bulbi_voiture.jpg</strong> ici</div><div class="ci-txt en">📸 Drop <strong>vert_bulbi_voiture.jpg</strong> here</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIANE -->
+    <div class="dc blk-c">
+      <div class="dc-top" data-c="⚫">
+        <div class="dc-av" style="border-color:var(--blk);background:rgba(90,90,114,.2);">⚫</div>
+        <div class="dc-id"><div class="dc-drv" style="color:#c0c0d8;">Diane</div><div class="dc-cn" style="color:#9090a8;"><span class="fr">Voiture : FORÊT NOIRE</span><span class="en">Car: FORÊT NOIRE</span></div></div>
+        <div class="dc-num" style="color:var(--blk);">4</div>
+      </div>
+      <div class="dc-bd">
+        <div class="dc-bio fr">Diane a peint FORÊT NOIRE elle-même — chaque arbre, chaque ombre est un choix artistique délibéré. "Chaque rayure est une expression", dit-elle, et personne ne peut vraiment lui donner tort. Sa voiture continue de collectionner les P3. 🎨</div>
+        <div class="dc-bio en">Diane painted FORÊT NOIRE herself — every tree, every shadow is a deliberate artistic choice. "Each scratch is expression," she says, and nobody can quite argue with her. Her car keeps collecting P3 finishes like art trophies. 🎨</div>
+        <div class="dc-stat"><span class="dc-si">🏆</span><span class="dc-sl fr">CLASSEMENT 1961</span><span class="dc-sl en">1961 STANDING</span><span class="dc-sv" style="color:#c0c0d8;">P3 · 4 PTS</span></div>
+        <hr class="dc-div">
+        <div class="dc-lt fr">CENTRES D'INTÉRÊT</div><div class="dc-lt en">INTERESTS</div>
+        <div class="dc-lks"><span class="dc-lk fr">🎨 Peinture</span><span class="dc-lk en">🎨 Painting</span><span class="dc-lk fr">🔧 DIY</span><span class="dc-lk en">🔧 DIY</span><span class="dc-lk fr">✏️ Dessin</span><span class="dc-lk en">✏️ Drawing</span><span class="dc-lk fr">🌲 Forêts</span><span class="dc-lk en">🌲 Forests</span></div>
+        <div class="dc-ct fr">STATUT</div><div class="dc-ct en">STATUS</div>
+        <div class="dc-np fr">🎨 Sabbatique artistique du cockpit — aileron en cours de repeinture !</div>
+        <div class="dc-np en">🎨 On artistic sabbatical from the cockpit — spoiler being repainted!</div>
+        <hr class="dc-div">
+        <div class="dc-ct fr">🔧 INGÉNIEURS</div><div class="dc-ct en">🔧 ENGINEERS</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;">
+          <div class="dc-stat"><span class="dc-si">🏗️</span><span class="dc-sl fr">CHÂSSIS</span><span class="dc-sl en">CHASSIS</span><span class="dc-sv" style="color:#c0c0d8;">Margot</span></div>
+          <div class="dc-stat"><span class="dc-si">⚙️</span><span class="dc-sl fr">MOTEUR</span><span class="dc-sl en">ENGINE</span><span class="dc-sv" style="color:#c0c0d8;">Ysalis</span></div>
+        </div>
+        <div class="circuit-img-wrap">
+          <img src="noir_foret_noire_voiture.jpg" alt="Forêt Noire" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <div class="circuit-placeholder" style="display:none;"><div class="ci-icon">🌲</div><div class="ci-txt fr">📸 Déposez <strong>noir_foret_noire_voiture.jpg</strong> ici</div><div class="ci-txt en">📸 Drop <strong>noir_foret_noire_voiture.jpg</strong> here</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BARNABÉ -->
+    <div class="dc ylw-c">
+      <div class="dc-top" data-c="🟡">
+        <div class="dc-av" style="border-color:var(--ylw);background:rgba(232,192,0,.15);">🟡</div>
+        <div class="dc-id"><div class="dc-drv" style="color:var(--ylw);">Barnabé</div><div class="dc-cn" style="color:#c8a000;"><span class="fr">Voiture : LA TORPILLE DORÉE</span><span class="en">Car: LA TORPILLE DORÉE</span></div></div>
+        <div class="dc-num" style="color:var(--ylw);">5</div>
+      </div>
+      <div class="dc-bd">
+        <div class="dc-bio fr">Personne ne sait d'où vient Barnabé Cornichon. Il est arrivé sur la grille avec un thermos de verveine, un béret sous son casque et zéro envie d'aller plus vite que nécessaire. Termine 5e avec une régularité suspecte. On croit savoir qu'il est inspecteur des fromages à la retraite. 🧀</div>
+        <div class="dc-bio en">Nobody knows where Barnabé Cornichon comes from. He arrived with a thermos of verbena tea, a beret under his helmet, and zero interest in going faster than strictly necessary. Finishes 5th with suspicious consistency. Widely believed to be a retired cheese inspector. 🧀</div>
+        <div class="dc-stat"><span class="dc-si">🏆</span><span class="dc-sl fr">CLASSEMENT 1961</span><span class="dc-sl en">1961 STANDING</span><span class="dc-sv" style="color:var(--ylw);">P5 · 2 PTS</span></div>
+        <div class="dc-stat"><span class="dc-si">🧀</span><span class="dc-sl fr">ARME SECRÈTE</span><span class="dc-sl en">SECRET WEAPON</span><span class="dc-sv fr">Thermos Verveine</span><span class="dc-sv en">Verbena Tea Flask</span></div>
+        <hr class="dc-div">
+        <div class="dc-lt fr">CENTRES D'INTÉRÊT</div><div class="dc-lt en">INTERESTS</div>
+        <div class="dc-lks"><span class="dc-lk fr">🧀 Fromages</span><span class="dc-lk en">🧀 Cheese</span><span class="dc-lk fr">🫖 Tisane</span><span class="dc-lk en">🫖 Herbal Tea</span><span class="dc-lk fr">🪖 Mode béret</span><span class="dc-lk en">🪖 Beret Fashion</span><span class="dc-lk fr">🌧️ La pluie</span><span class="dc-lk en">🌧️ Rain</span></div>
+        <div class="dc-ct fr">STATUT</div><div class="dc-ct en">STATUS</div>
+        <div class="dc-np fr">🏁 Actif. Mystérieux. Toujours 5e. Ne s'explique jamais.</div>
+        <div class="dc-np en">🏁 Active. Mysterious. Always 5th. Never explains himself.</div>
+        <hr class="dc-div">
+        <div class="dc-ct fr">🔧 INGÉNIEURS</div><div class="dc-ct en">🔧 ENGINEERS</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;">
+          <div class="dc-stat"><span class="dc-si">🏗️</span><span class="dc-sl fr">CHÂSSIS</span><span class="dc-sl en">CHASSIS</span><span class="dc-sv" style="color:var(--ylw);">Gaston Roquefort</span></div>
+          <div class="dc-stat"><span class="dc-si">⚙️</span><span class="dc-sl fr">MOTEUR</span><span class="dc-sl en">ENGINE</span><span class="dc-sv" style="color:var(--ylw);">Félicien Moustache</span></div>
+        </div>
+        <div class="circuit-img-wrap">
+          <img src="jaune_torpille_doree_voiture.jpg" alt="La Torpille Dorée" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <div class="circuit-placeholder" style="display:none;"><div class="ci-icon">🏆</div><div class="ci-txt fr">📸 Déposez <strong>jaune_torpille_doree_voiture.jpg</strong> ici</div><div class="ci-txt en">📸 Drop <strong>jaune_torpille_doree_voiture.jpg</strong> here</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ CIRCUITS ══ -->
+<div class="panel" id="panel-circuits">
+  <div class="sh"><span class="fr">Circuits du Championnat</span><span class="en">Championship Circuits</span></div>
+  <div class="ss"><span class="fr">G.O.A.T. Mode · 1961–1963 · 4 tracés légendaires</span><span class="en">G.O.A.T. Mode · 1961–1963 · 4 Legendary Circuits</span></div>
+
+  <div class="circ-sub-nav">
+    <button class="circ-sub-btn on" onclick="showCircuit('gb',this)">u{1F1EC}u{1F1E7} <span class="fr">Grande-Bretagne</span><span class="en">Great Britain</span></button>
+    <button class="circ-sub-btn" onclick="showCircuit('usa',this)">u{1F1FA}u{1F1F8} <span class="fr">États-Unis</span><span class="en">United States</span></button>
+    <button class="circ-sub-btn" onclick="showCircuit('italy',this)">u{1F1EE}u{1F1F9} <span class="fr">Italie</span><span class="en">Italy</span></button>
+    <button class="circ-sub-btn" onclick="showCircuit('france',this)">u{1F1EB}u{1F1F7} <span class="fr">France</span><span class="en">France</span></button>
+  </div>
+
+  <!-- SILVERSTONE -->
+  <div class="circ-page on" id="circ-gb">
+    <div class="circ-hero">
+      <img src="circuit-gb.jpg" alt="Silverstone" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="circ-hero-placeholder" style="display:none;">
+        <div class="circ-flag-big">🇬🇧</div>
+        <div class="circ-ph-txt fr">📸 Déposez circuit-gb.jpg ici</div>
+        <div class="circ-ph-txt en">📸 Drop circuit-gb.jpg here</div>
+      </div>
+    </div>
+    <div class="circ-hdr">
+      <div class="circ-round-tag"><span class="fr">SAISON 1961 · MANCHE 1</span><span class="en">SEASON 1961 · ROUND 1</span></div>
+      <div class="circ-name">Silverstone</div>
+      <div class="circ-location"><span class="fr">Angleterre · Royaume-Uni</span><span class="en">England · United Kingdom</span></div>
+      <div class="circ-status-badge done">✓ <span class="fr">Disputée · Vainqueur : Basile 🏆</span><span class="en">Completed · Winner: Basile 🏆</span></div>
+    </div>
+    <div class="circ-facts-row">
+      <div class="circ-fact"><div class="circ-fact-val">4.7</div><div class="circ-fact-lbl">km</div></div>
+      <div class="circ-fact"><div class="circ-fact-val">18</div><div class="circ-fact-lbl"><span class="fr">Virages</span><span class="en">Corners</span></div></div>
+      <div class="circ-fact"><div class="circ-fact-val">1948</div><div class="circ-fact-lbl"><span class="fr">Première course</span><span class="en">First race</span></div></div>
+      <div class="circ-fact"><div class="circ-fact-val">🌧️</div><div class="circ-fact-lbl"><span class="fr">Météo typique</span><span class="en">Typical weather</span></div></div>
+    </div>
+    <div class="circ-desc fr">Ancien aérodrome militaire de la Seconde Guerre Mondiale, Silverstone est devenu le berceau de la Formule 1 britannique. Ses longues courbes rapides — Copse, Maggotts, Becketts — récompensent l'audace plus que la prudence. La chaleur s'accumule dans les virages en S mythiques et les turbos délivrent leur plein potentiel dans les grandes lignes droites. C'est ici que Basile, intrépide comme un dresseur Pokémon face à un champion, a remporté une victoire historique dès la première manche du championnat.</div>
+    <div class="circ-desc en">A former WWII military airfield, Silverstone became the cradle of British Formula 1. Its long, fast sweepers — Copse, Maggotts, Becketts — reward bravery over caution. Heat builds through the legendary S-bends and turbos deliver their full potential on the long straights. It was here that Basile, fearless as a Pokémon trainer facing a final boss, claimed a historic victory in the very first round of the championship.</div>
+  </div>
+
+  <!-- WATKINS GLEN -->
+  <div class="circ-page" id="circ-usa">
+    <div class="circ-hero">
+      <img src="circuit-usa.jpg" alt="Watkins Glen" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="circ-hero-placeholder" style="display:none;">
+        <div class="circ-flag-big">🇺🇸</div>
+        <div class="circ-ph-txt fr">📸 Déposez circuit-usa.jpg ici</div>
+        <div class="circ-ph-txt en">📸 Drop circuit-usa.jpg here</div>
+      </div>
+    </div>
+    <div class="circ-hdr">
+      <div class="circ-round-tag"><span class="fr">SAISON 1961 · MANCHE 2</span><span class="en">SEASON 1961 · ROUND 2</span></div>
+      <div class="circ-name">Watkins Glen</div>
+      <div class="circ-location"><span class="fr">New York · États-Unis</span><span class="en">New York · United States</span></div>
+      <div class="circ-status-badge next">⚡ <span class="fr">Prochaine course !</span><span class="en">Next race!</span></div>
+    </div>
+    <div class="circ-facts-row">
+      <div class="circ-fact"><div class="circ-fact-val">3.7</div><div class="circ-fact-lbl">km</div></div>
+      <div class="circ-fact"><div class="circ-fact-val">11</div><div class="circ-fact-lbl"><span class="fr">Virages</span><span class="en">Corners</span></div></div>
+      <div class="circ-fact"><div class="circ-fact-val">1948</div><div class="circ-fact-lbl"><span class="fr">Première course</span><span class="en">First race</span></div></div>
+      <div class="circ-fact"><div class="circ-fact-val">🍂</div><div class="circ-fact-lbl"><span class="fr">Automne américain</span><span class="en">American autumn</span></div></div>
+    </div>
+    <div class="circ-desc fr">Niché dans les collines boisées de l'État de New York, Watkins Glen est l'un des circuits les plus romantiques du calendrier. Conçu à l'origine sur des routes de campagne, il allie montées, replats et virages techniques dans une ambiance Nouvelle-Angleterre. Le revêtement y est traitre en début de course et le vent souffle en bourrasques imprévisibles. Pour Romain, c'est l'occasion rêvée de renverser la situation. Pour Basile, une nouvelle chasse commence.</div>
+    <div class="circ-desc en">Nestled in the wooded hills of upstate New York, Watkins Glen is one of the most romantic circuits on the calendar. Originally run on country roads, it blends climbs, plateaus, and technical corners in a New England atmosphere. The surface is treacherous early in the race and unpredictable gusts can catch drivers off-guard. For Romain, it's the perfect chance to overturn the standings. For Basile, a new hunt begins.</div>
+  </div>
+
+  <!-- MONZA -->
+  <div class="circ-page" id="circ-italy">
+    <div class="circ-hero">
+      <img src="circuit-italy.jpg" alt="Monza" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="circ-hero-placeholder" style="display:none;">
+        <div class="circ-flag-big">🇮🇹</div>
+        <div class="circ-ph-txt fr">📸 Déposez circuit-italy.jpg ici</div>
+        <div class="circ-ph-txt en">📸 Drop circuit-italy.jpg here</div>
+      </div>
+    </div>
+    <div class="circ-hdr">
+      <div class="circ-round-tag"><span class="fr">SAISON 1961 · MANCHE 3</span><span class="en">SEASON 1961 · ROUND 3</span></div>
+      <div class="circ-name">Monza</div>
+      <div class="circ-location"><span class="fr">Lombardie · Italie</span><span class="en">Lombardy · Italy</span></div>
+      <div class="circ-status-badge upcoming">🔒 <span class="fr">À venir · Manche finale 1961</span><span class="en">Upcoming · 1961 Final Round</span></div>
+    </div>
+    <div class="circ-facts-row">
+      <div class="circ-fact"><div class="circ-fact-val">5.8</div><div class="circ-fact-lbl">km</div></div>
+      <div class="circ-fact"><div class="circ-fact-val">11</div><div class="circ-fact-lbl"><span class="fr">Virages</span><span class="en">Corners</span></div></div>
+      <div class="circ-fact"><div class="circ-fact-val">1922</div><div class="circ-fact-lbl"><span class="fr">Première course</span><span class="en">First race</span></div></div>
+      <div class="circ-fact"><div class="circ-fact-val">⚡</div><div class="circ-fact-lbl"><span class="fr">Temple de la vitesse</span><span class="en">Temple of speed</span></div></div>
+    </div>
+    <div class="circ-desc fr">La cathédrale de la vitesse. Monza, c'est Romain et la Ferrari dans leur église. Ses immenses lignes droites — dont la célèbre ligne droite principale et le secteur Lesmo — récompensent la puissance moteur brute et la gestion thermique au millimètre. Le slipstream est une arme redoutable. C'est le temple naturel de la FERRARI ROUGE. La manche décisive du championnat 1961 se jouera ici, sous les tilleuls du parc royal de Monza.</div>
+    <div class="circ-desc en">The cathedral of speed. Monza is Romain and Ferrari's home church. Its massive straights — including the famous start-finish straight and the Lesmo sector — reward raw engine power and millimetre-perfect heat management. The slipstream is a lethal weapon. This is the natural temple of the RED FERRARI. The decisive 1961 championship round will be decided here, beneath the linden trees of the royal park of Monza.</div>
+  </div>
+
+  <!-- CIRCUIT DE LA SARTHE -->
+  <div class="circ-page" id="circ-france">
+    <div class="circ-hero">
+      <img src="circuit-france.jpg" alt="Circuit de la Sarthe" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="circ-hero-placeholder" style="display:none;">
+        <div class="circ-flag-big">🇫🇷</div>
+        <div class="circ-ph-txt fr">📸 Déposez circuit-france.jpg ici</div>
+        <div class="circ-ph-txt en">📸 Drop circuit-france.jpg here</div>
+      </div>
+    </div>
+    <div class="circ-hdr">
+      <div class="circ-round-tag"><span class="fr">SAISONS 1962–1963</span><span class="en">SEASONS 1962–1963</span></div>
+      <div class="circ-name"><span class="fr">Circuit de la Sarthe</span><span class="en">Circuit de la Sarthe</span></div>
+      <div class="circ-location"><span class="fr">Le Mans · Pays de la Loire · France</span><span class="en">Le Mans · Pays de la Loire · France</span></div>
+      <div class="circ-status-badge upcoming">🔒 <span class="fr">Verrouillé · 1962 &amp; 1963</span><span class="en">Locked · 1962 &amp; 1963</span></div>
+    </div>
+    <div class="circ-facts-row">
+      <div class="circ-fact"><div class="circ-fact-val">13.6</div><div class="circ-fact-lbl">km</div></div>
+      <div class="circ-fact"><div class="circ-fact-val">38</div><div class="circ-fact-lbl"><span class="fr">Virages</span><span class="en">Corners</span></div></div>
+      <div class="circ-fact"><div class="circ-fact-val">1906</div><div class="circ-fact-lbl"><span class="fr">Première course</span><span class="en">First race</span></div></div>
+      <div class="circ-fact"><div class="circ-fact-val">🇫🇷</div><div class="circ-fact-lbl"><span class="fr">Le monstre français</span><span class="en">The French monster</span></div></div>
+    </div>
+    <div class="circ-desc fr">Le monstre. Le plus long circuit du championnat, sillonnant les routes de campagne de la Sarthe entre bocages et villages endormis. La ligne droite des Hunaudières — plus de 6 km en pleine puissance — est une épreuve de feu pour les moteurs et les nerfs. Les virages techniques de la Forêt, Indianapolis et les deux Porsche sont des pièges redoutables pour les imprudents. Audrey et sa BULBI se sentent ici comme des poissons dans l'eau : la musique du moteur sur cette piste ressemble à une partition composée pour elles.</div>
+    <div class="circ-desc en">The monster. The longest circuit in the championship, threading through the country roads of the Sarthe valley between hedgerows and sleeping villages. The Hunaudières straight — over 6 km at full throttle — is a fire trial for engines and nerves alike. The technical Forest corners, Indianapolis, and the two Porsche corners are fearsome traps for the unwary. Audrey and her BULBI feel at home here: the engine music on this track sounds like a score composed just for them.</div>
+  </div>
+</div>
+
+</main>
+
+<div class="chk"></div>
+<footer class="site-footer">
+  🏎️ &nbsp; HEAT – G.O.A.T. Mode &nbsp;·&nbsp;
+  <span class="fr">Championnat Famille 1961–1963</span>
+  <span class="en">Family Championship 1961–1963</span>
+  &nbsp;·&nbsp; Basile 🔵 POKE &nbsp;vs&nbsp; Romain 🔴 FERRARI &nbsp;·&nbsp; Days of Wonder &nbsp; 🏁
+</footer>
+
+<script>
+  function toggleLang() {
+    const h = document.documentElement;
+    if (h.classList.contains('lang-fr')) { h.classList.replace('lang-fr','lang-en'); h.lang='en'; }
+    else { h.classList.replace('lang-en','lang-fr'); h.lang='fr'; }
+  }
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('on'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+      btn.classList.add('on');
+      document.getElementById('panel-' + id).classList.add('on');
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+  function toggleRH(id) {
+    const btn     = document.querySelector('#rh-' + id + ' .rh-toggle');
+    const content = document.getElementById('rh-content-' + id);
+    const isOpen  = btn.classList.contains('open');
+    btn.classList.toggle('open', !isOpen);
+    content.classList.toggle('open', !isOpen);
+  }  function showCircuit(key, btn) {
+    document.querySelectorAll('.circ-page').forEach(p => p.classList.remove('on'));
+    document.querySelectorAll('.circ-sub-btn').forEach(b => b.classList.remove('on'));
+    document.getElementById('circ-' + key).classList.add('on');
+    btn.classList.add('on');
+  }</script>
+</body>
+</html>
